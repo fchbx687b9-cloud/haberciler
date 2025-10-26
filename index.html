@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gündem24 - Demo Haber Kanalı</title>
+  <meta name="description" content="Gündem24 - modern, masaüstü odaklı haber sitesi demo şablonu."/>
+  <style>
+    /* ---- Temel stil ---- */
+    :root{
+      --bg:#f4f7fb;
+      --panel:#ffffff;
+      --muted:#6b7280;
+      --accent:#0f76f0;
+      --card-shadow: 0 6px 26px rgba(12,23,48,0.08);
+      --radius:12px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color-scheme: light;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);color:#0b1220}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+
+    /* ---- Layout ---- */
+    .container{
+      width:1200px;
+      max-width:calc(100% - 64px);
+      margin:28px auto;
+    }
+    header.site-header{
+      display:flex;
+      align-items:center;
+      gap:24px;
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:14px;
+    }
+    .logo{
+      width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,#0f76f0,#3ad29f);
+      color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;
+      box-shadow:var(--card-shadow);
+    }
+    .site-title{font-size:20px;font-weight:700}
+    .site-sub{color:var(--muted);font-size:13px}
+
+    /* top nav */
+    nav.top-nav{
+      margin-left:auto;
+      display:flex;
+      gap:16px;align-items:center;
+    }
+    nav.top-nav a{padding:8px 12px;border-radius:8px;font-weight:600;color:var(--muted)}
+    nav.top-nav a.primary{background:linear-gradient(90deg,var(--accent),#1bb0ff);color:#fff}
+
+    /* hero + layout grid */
+    .main-grid{
+      display:grid;
+      grid-template-columns: 1fr 340px;
+      gap:22px;
+      align-items:start;
+    }
+
+    /* hero */
+    .hero{
+      background:var(--panel);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--card-shadow);
+      display:flex;gap:18px;
+      overflow:hidden;
+    }
+    .hero .image{
+      width:460px;max-width:46%;
+      border-radius:10px;overflow:hidden;flex-shrink:0;
+    }
+    .hero .meta{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+    .kicker{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef6ff;color:var(--accent);font-weight:700;font-size:13px}
+    .hero h1{margin:12px 0 8px;font-size:28px;line-height:1.05}
+    .hero p.lead{color:var(--muted);margin:0 0 12px}
+    .hero .meta .byline{color:var(--muted);font-size:13px}
+
+    /* article list */
+    .article-list{margin-top:18px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    .card{
+      background:var(--panel);padding:14px;border-radius:12px;box-shadow:var(--card-shadow);display:flex;gap:12px;align-items:flex-start;
+    }
+    .card .thumb{width:160px;height:100px;border-radius:8px;flex-shrink:0;overflow:hidden}
+    .card h3{margin:0 0 6px;font-size:16px}
+    .card p{margin:0;color:var(--muted);font-size:13px}
+
+    /* sidebar */
+    aside.sidebar{position:relative;display:flex;flex-direction:column;gap:12px}
+    .panel{background:var(--panel);border-radius:12px;padding:12px;box-shadow:var(--card-shadow)}
+    .trending li{list-style:none;padding:8px 6px;border-bottom:1px dashed #eef2f6}
+    .trending li:last-child{border-bottom:none}
+    .tag-cloud{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .tag{padding:6px 10px;background:#f1f7ff;border-radius:999px;color:var(--accent);font-weight:600;font-size:13px}
+
+    /* article page modal (simple) */
+    .overlay{position:fixed;inset:0;background:rgba(3,6,23,0.45);display:none;align-items:center;justify-content:center;padding:28px;z-index:60}
+    .article-modal{width:1000px;max-width:100%;max-height:90vh;overflow:auto;background:var(--panel);border-radius:12px;padding:24px}
+    .close{position:absolute;right:12px;top:12px;padding:8px;border-radius:8px;background:#fff;color:#111;cursor:pointer}
+
+    /* footer */
+    footer{margin-top:20px;text-align:center;color:var(--muted);font-size:13px;padding:18px}
+
+    /* search */
+    .search{
+      display:flex;align-items:center;background:#f7fbff;border-radius:10px;padding:6px 8px;border:1px solid #e6f0ff;
+    }
+    .search input{border:0;background:transparent;outline:none;padding:8px 6px;font-size:14px;width:220px}
+
+    /* responsive adjustments */
+    @media (max-width:1100px){
+      .main-grid{grid-template-columns: 1fr 320px}
+      .hero .image{width:40%}
+    }
+    @media (max-width:880px){
+      .container{max-width:calc(100% - 28px)}
+      .main-grid{grid-template-columns:1fr}
+      .hero{flex-direction:column}
+      .hero .image{width:100%;max-width:100%}
+      .article-list{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="site-header" aria-label="Üst başlık">
+      <div class="brand" role="banner">
+        <div class="logo">G24</div>
+        <div>
+          <div class="site-title">Gündem24</div>
+          <div class="site-sub">Güncel, tarafsız, hızlı — Demo</div>
+        </div>
+      </div>
+
+      <nav class="top-nav" role="navigation" aria-label="Ana menü">
+        <a href="#" class="primary">GÜNDEM</a>
+        <a href="#">DÜNYA</a>
+        <a href="#">EKONOMİ</a>
+        <a href="#">TEKNOLOJİ</a>
+        <a href="#">KÜLTÜR</a>
+        <a href="#">İLETİŞİM</a>
+      </nav>
+
+    </header>
+
+    <section class="main-grid" aria-label="Ana içerik">
+      <!-- Sol: ana içerik -->
+      <main>
+        <!-- HERO -->
+        <article class="hero" aria-labelledby="hero-title">
+          <div class="image" style="background:#ddd;">
+            <!-- placeholder image from picsum.photos -->
+            <img src="https://picsum.photos/900/600?random=1" alt="Öne çıkan haber görseli">
+          </div>
+          <div class="meta">
+            <div>
+              <div class="kicker">ÖNE ÇIKAN</div>
+              <h1 id="hero-title">Demoda Yeni Dönem: Yeşil Teknoloji Yatırımları Artıyor</h1>
+              <p class="lead">Enerji sektöründe başlayan dönüşüm, büyük yatırımcıları çekiyor. Şirketler yenilenebilir kaynaklara yönelirken, şehir planlaması da hızla değişiyor.</p>
+            </div>
+            <div class="byline">Yazan: E. Demir • 26 Ekim 2025 • Ekonomi</div>
+          </div>
+        </article>
+
+        <!-- hızlı filtre / arama -->
+        <div style="display:flex;gap:12px;margin-top:14px;align-items:center;">
+          <div class="search" aria-hidden="false">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-4.3-4.3" stroke="#6b7280" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <input id="searchBox" placeholder="Haber ara (örn. ekonomi, seçim, teknoloji)...">
+          </div>
+          <div style="margin-left:auto;color:var(--muted)">Toplam demo haber: <strong id="count">8</strong></div>
+        </div>
+
+        <!-- makale listesi -->
+        <section style="margin-top:18px">
+          <h2 style="margin:0 0 12px">Son Haberler</h2>
+          <div class="article-list" id="articles">
+            <!-- Kart 1 -->
+            <article class="card" data-title="Yerel yönetimler akıllı şehir projelerini hızlandırıyor" data-category="Yaşam">
+              <div class="thumb"><img src="https://picsum.photos/320/200?random=2" alt=""></div>
+              <div>
+                <h3>Yerel yönetimler akıllı şehir projelerini hızlandırıyor</h3>
+                <p class="muted">Kent içi yatırımlar, ulaşım ve enerji verimliliği odaklı. Pilot uygulamalar önümüzdeki ay başlıyor.</p>
+                <div style="margin-top:8px;color:var(--muted);font-size:13px">• 25 Ekim 2025 • Yaşam</div>
+              </div>
+            </article>
+
+            <!-- Kart 2 -->
+            <article class="card" data-title="Yeni girişim 50 Milyon TL yatırım aldı" data-category="Ekonomi">
+              <div class="thumb"><img src="https://picsum.photos/320/200?random=3" alt=""></div>
+              <div>
+                <h3>Yeni girişim 50 Milyon TL yatırım aldı</h3>
+                <p class="muted">Fintech alanında faaliyet gösteren şirket, yurtiçi ve yurtdışı yatırımcılardan destek aldı.</p>
+                <div style="margin-top:8px;color:var(--muted);font-size:13px">• 24 Ekim 2025 • Ekonomi</div>
+              </div>
+            </article>
+
+            <!-- Kart 3 -->
+            <article class="card" data-title="Uluslararası sanat festivali kapılarını açtı" data-category="Kültür">
+              <div class="thumb"><img src="https://picsum.photos/320/200?random=4" alt=""></div>
+              <div>
+                <h3>Uluslararası sanat festivali kapılarını açtı</h3>
+                <p class="muted">Ev sahibi şehir, yerli ve yabancı sanatçıları ağırlıyor; performanslar ve sergiler hafta boyunca sürecek.</p>
+                <div style="margin-top:8px;color:var(--muted);font-size:13px">• 23 Ekim 2025 • Kültür</div>
+              </div>
+            </article>
+
+            <!-- Kart 4 -->
+            <article class="card" data-title="Teknoloji devinden yeni güvenlik hamlesi" data-category="Teknoloji">
+              <div class="thumb"><img src="https://picsum.photos/320/200?random=5" alt=""></div>
+              <div>
+                <h3>Teknoloji devinden yeni güvenlik hamlesi</h3>
+                <p class="muted">Şirket, kullanıcı verilerini korumaya yönelik yeni şeffaflık önlemleri açıkladı.</p>
+                <div style="margin-top:8px;color:var(--muted);font-size:13px">• 22 Ekim 2025 • Teknoloji</div>
+              </div>
+            </article>
+
+            <!-- Kart 5 -->
+            <article class="card" data-title="Spor: Genç takım şampiyonluğa koşuyor" data-category="Spor">
+              <div class="thumb"><img src="https://picsum.photos/320/200?random=6" alt=""></div>
+              <div>
+                <h3>Spor: Genç takım şampiyonluğa koşuyor</h3>
+                <p class="muted">Bu sezon sürpriz performans gösteren takım, liderliği zorluyor.</p>
+                <div style="margin-top:8px;color:var(--muted);font-size:13px">• 21 Ekim 2025 • Spor</div>
+              </div>
+            </article>
+
+            <!-- Kart 6 -->
+            <article class="card" data-title="Eğitim reformunda yeni adımlar" data-category="Eğitim">
+              <div class="thumb"><img src="https://picsum.photos/320/200?random=7" alt=""></div>
+              <div>
+                <h3>Eğitim reformunda yeni adımlar</h3>
+                <p class="muted">Müfredat güncellemeleri ve öğretmen eğitim programları için pilot kararlar yayımlandı.</p>
+                <div style="margin-top:8px;color:var(--muted);font-size:13px">• 20 Ekim 2025 • Eğitim</div>
+              </div>
+            </article>
+
+            <!-- Kart 7 -->
+            <article class="card" data-title="Sağlık: Yeni tarama teknolojileri konuşuluyor" data-category="Sağlık">
+              <div class="thumb"><img src="https://picsum.photos/320/200?random=8" alt=""></div>
+              <div>
+                <h3>Sağlık: Yeni tarama teknolojileri konuşuluyor</h3>
+                <p class="muted">Hastane zincirleri, erken teşhisi artıran yeni cihazları test ediyor.</p>
+                <div style="margin-top:8px;color:var(--muted);font-size:13px">• 19 Ekim 2025 • Sağlık</div>
+              </div>
+            </article>
+
+            <!-- Kart 8 -->
+            <article class="card" data-title="İklim raporu: Kentsel ısı adaları ilerliyor" data-category="Çevre">
+              <div class="thumb"><img src="https://picsum.photos/320/200?random=9" alt=""></div>
+              <div>
+                <h3>İklim raporu: Kentsel ısı adaları ilerliyor</h3>
+                <p class="muted">Yeni ölçümler sıcaklık artışını doğruluyor; öneriler yeşil altyapı yatırımlarına odaklanıyor.</p>
+                <div style="margin-top:8px;color:var(--muted);font-size:13px">• 18 Ekim 2025 • Çevre</div>
+              </div>
+            </article>
+
+          </div>
+        </section>
+      </main>
+
+      <!-- Sağ: sidebar -->
+      <aside class="sidebar" aria-label="Yan menü">
+        <div class="panel">
+          <h3 style="margin:0 0 8px">Trend Haberler</h3>
+          <ul class="trending" aria-live="polite">
+            <li><strong>1.</strong> Yeşil teknoloji yatırım turu başladı</li>
+            <li><strong>2.</strong> Fintech girişimi yeni tur tamamladı</li>
+            <li><strong>3.</strong> Sanat festivali bu hafta açık</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin:0 0 8px">Editörün Seçimi</h3>
+          <div style="display:flex;gap:10px;align-items:center">
+            <img src="https://picsum.photos/120/80?random=10" style="width:120px;border-radius:8px" alt="">
+            <div>
+              <div style="font-weight:700">Yeşil dönüşüm: Şehirlerin yeni planı</div>
+              <div style="color:var(--muted);font-size:13px;margin-top:6px">Kentsel dönüşüm ve enerji verimliliği üzerine kapsamlı analiz.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin:0 0 8px">Etiketler</h3>
+          <div class="tag-cloud">
+            <span class="tag">ekonomi</span>
+            <span class="tag">teknoloji</span>
+            <span class="tag">çevre</span>
+            <span class="tag">sağlık</span>
+            <span class="tag">kültür</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin:0 0 8px">Abone Ol</h3>
+          <p style="margin:0 0 8px;color:var(--muted);font-size:14px">Haftalık bülten için e-posta adresini bırak.</p>
+          <form id="subscribeForm" onsubmit="return false;">
+            <input id="email" type="email" placeholder="e-posta@ornek.com" style="width:100%;padding:10px;border-radius:8px;border:1px solid #eef4ff;margin-bottom:8px">
+            <button onclick="alert('Demo: abone olundu (yerel demo).')" style="width:100%;padding:10px;border-radius:8px;background:var(--accent);color:white;border:0;font-weight:700;cursor:pointer">Abone Ol</button>
+          </form>
+        </div>
+
+      </aside>
+    </section>
+
+    <footer>
+      <div>© 2025 Gündem24 — Demo içerik. Gerçek haberler için içerik kaynaklarını güncelleyin.</div>
+    </footer>
+  </div>
+
+  <!-- Basit modal ve arama JS -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true">
+    <div class="article-modal" id="modalContent">
+      <button class="close" id="closeModal">Kapat ✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // Demo: makale açma mekanizması (kartlara tıklayınca modal açılır)
+    const cards = document.querySelectorAll('.card');
+    const overlay = document.getElementById('overlay');
+    const modalBody = document.getElementById('modalBody');
+    const closeModal = document.getElementById('closeModal');
+    const count = document.getElementById('count');
+    count.textContent = cards.length;
+
+    function openArticle(title, category, date, thumb) {
+      modalBody.innerHTML = `
+        <h1 style="margin-top:0">${title}</h1>
+        <div style="color:var(--muted);margin-bottom:12px">${date} • ${category}</div>
+        <img src="${thumb}" alt="" style="width:100%;border-radius:10px;margin-bottom:12px">
+        <p style="line-height:1.7;color:#333">
+          (Demo içerik) Bu alan gerçek bir makale içeriği için ayrıldı. GitHub'daki veritabanından veya CMS'den dinamik olarak içerik yüklemek için
+          REST/GraphQL entegrasyonu ekleyin. Aşağıdaki örnek yapıda bir JSON feed'i fetch ederek haberleri listeleyebilirsiniz.
+        </p>
+        <h3>Özet</h3>
+        <p style="color:var(--muted)">Kapsamlı analiz ve tarafsız gözlemlerle hazırlanmış uzun form içerik bölümü.</p>
+      `;
+      overlay.style.display = 'flex';
+    }
+
+    cards.forEach(card=>{
+      card.style.cursor='pointer';
+      card.addEventListener('click',()=>{
+        const title = card.dataset.title || card.querySelector('h3').innerText;
+        const cat = card.dataset.category || 'Genel';
+        const date = card.querySelector('div[style*="font-size:13px"]') ? card.querySelector('div[style*="font-size:13px"]').innerText : 'Tarih yok';
+        const thumb = card.querySelector('img') ? card.querySelector('img').src : '';
+        openArticle(title,cat,date,thumb);
+      });
+    });
+
+    closeModal.addEventListener('click',()=> overlay.style.display='none');
+    overlay.addEventListener('click',(e)=>{ if(e.target===overlay) overlay.style.display='none' });
+
+    // Arama (basit başlık araması)
+    const searchBox = document.getElementById('searchBox');
+    searchBox.addEventListener('input', (e)=>{
+      const q = e.target.value.toLowerCase().trim();
+      let visible = 0;
+      document.querySelectorAll('.article-list .card').forEach(c=>{
+        const title = (c.dataset.title || c.querySelector('h3').innerText).toLowerCase();
+        const cat = (c.dataset.category || '').toLowerCase();
+        const match = q === '' || title.includes(q) || cat.includes(q);
+        c.style.display = match ? 'flex' : 'none';
+        if(match) visible++;
+      });
+      count.textContent = visible;
+    });
+
+    // NOTE: Bu demo şablonu statik. Gerçek içerik için:
+    // 1) Bir JSON feed (örn. /data/articles.json) oluştur ve fetch ile yükle.
+    // 2) Veya headless CMS (Contentful/Strapi/Netlify CMS) kullan.
+    // 3) SEO için her makale ayrı HTML sayfası (veya server-side rendering) tercih edilir.
+  </script>
+</body>
+</html>
